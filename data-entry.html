@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SSO Data Entry - Nhập liệu game data">
+    <title>SSO Data Entry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/data-entry.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">
+                <span class="logo-icon">📝</span>
+                SSO Data Entry
+            </h1>
+            <div class="header-actions">
+                <div class="language-select-wrapper">
+                    <label for="languageSelect">Language:</label>
+                    <select id="languageSelect" class="language-select">
+                        <option value="ko">🇰🇷 Korean</option>
+                        <option value="vi">🇻🇳 Vietnamese</option>
+                        <option value="en">🇺🇸 English</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary" id="importBtn" title="Import JSON">
+                    📥 Import
+                </button>
+                <button class="btn btn-success" id="previewBtn" title="Preview in Main App">
+                    👁️ Preview
+                </button>
+                <button class="btn btn-primary" id="exportBtn" title="Export JavaScript">
+                    📤 Export
+                </button>
+                <button class="btn btn-danger" id="clearBtn" title="Clear All Data">
+                    🗑️ Clear
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Left Panel: Regions & Classes Navigation -->
+        <aside class="nav-panel">
+            <!-- Regions Section -->
+            <div class="panel-section">
+                <div class="panel-section-header">
+                    <span class="section-icon">🌍</span>
+                    <span class="section-title">Regions</span>
+                    <button class="btn-add" id="addRegionBtn" title="Add Region">+</button>
+                </div>
+                <div class="panel-section-content" id="regionList">
+                    <!-- Regions rendered here -->
+                </div>
+            </div>
+
+            <!-- Classes Section -->
+            <div class="panel-section">
+                <div class="panel-section-header">
+                    <span class="section-icon">🎭</span>
+                    <span class="section-title">Classes</span>
+                    <button class="btn-add" id="addClassBtn" title="Add Class" disabled>+</button>
+                </div>
+                <div class="panel-section-content" id="classList">
+                    <div class="empty-state">Select a region first</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Panel: Detail Editor -->
+        <section class="detail-panel">
+            <!-- Region Editor (hidden by default) -->
+            <div class="editor-section" id="regionEditor" style="display: none;">
+                <h2 class="editor-title">🌍 Region Details</h2>
+                <form id="regionForm" class="editor-form">
+                    <div class="form-group">
+                        <label for="regionName">Name</label>
+                        <input type="text" id="regionName" placeholder="Region name..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regionDescription">Description</label>
+                        <textarea id="regionDescription" rows="3" placeholder="Region description..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regionIcon">Icon (Emoji or URL)</label>
+                            <div class="icon-input-group">
+                                <input type="text" id="regionIcon" placeholder="🏯 or https://...">
+                                <div class="icon-preview" id="regionIconPreview"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="regionColor">Color</label>
+                            <input type="color" id="regionColor" value="#3b82f6">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="deleteRegionBtn">Delete</button>
+                        <button type="submit" class="btn btn-primary">Save Region</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Class Editor (hidden by default) -->
+            <div class="editor-section" id="classEditor" style="display: none;">
+                <h2 class="editor-title">🎭 Class Details</h2>
+                <form id="classForm" class="editor-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="className">Name</label>
+                            <input type="text" id="className" placeholder="Class name..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="classNameKr">Korean Name</label>
+                            <input type="text" id="classNameKr" placeholder="한글 이름...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="classDescription">Description</label>
+                        <textarea id="classDescription" rows="3" placeholder="Class description..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="classIcon">Icon (Emoji or URL)</label>
+                            <div class="icon-input-group">
+                                <input type="text" id="classIcon" placeholder="⚔️ or https://...">
+                                <div class="icon-preview" id="classIconPreview"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="classType">Type</label>
+                            <input type="text" id="classType" placeholder="e.g. Võ sĩ">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="classImage">Image URL</label>
+                        <div class="url-input-group">
+                            <input type="url" id="classImage" placeholder="https://...">
+                            <img id="classImagePreview" class="url-preview" src="" alt="" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="deleteClassBtn">Delete</button>
+                        <button type="button" class="btn btn-secondary" id="duplicateClassBtn"
+                            title="Duplicate Class">📄 Duplicate</button>
+                        <button type="button" class="btn btn-secondary" id="editCareerPathBtn">Edit Career Path</button>
+                        <button type="submit" class="btn btn-primary">Save Class</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Job Path Editor -->
+            <div class="editor-section" id="jobPathEditor" style="display: none;">
+                <h2 class="editor-title">⚔️ Career Path Builder</h2>
+                <div class="job-path-toolbar">
+                    <button class="btn btn-secondary" id="addJobNodeBtn">+ Add Job Level</button>
+                    <button class="btn btn-secondary" id="pasteJobBtn" title="Paste Job from Clipboard">📋 Paste
+                        Job</button>
+                    <button class="btn btn-secondary" id="backToClassBtn">← Back to Class</button>
+                </div>
+                <div class="job-path-container" id="jobPathContainer">
+                    <!-- Visual job path rendered here -->
+                </div>
+            </div>
+
+            <!-- Job Editor (modal-like) -->
+            <div class="editor-section" id="jobEditor" style="display: none;">
+                <h2 class="editor-title">📋 Job Details</h2>
+                <form id="jobForm" class="editor-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobName">Name</label>
+                            <input type="text" id="jobName" placeholder="Job name..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobNameKr">Korean Name</label>
+                            <input type="text" id="jobNameKr" placeholder="한글 이름...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobIcon">Icon (Emoji or URL)</label>
+                            <div class="icon-input-group">
+                                <input type="text" id="jobIcon" placeholder="⚔️ or https://...">
+                                <div class="icon-preview" id="jobIconPreview"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobLevelReq">Level Requirement</label>
+                            <input type="number" id="jobLevelReq" min="1" max="999" value="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="jobParent">Previous Job (Parent)</label>
+                            <select id="jobParent">
+                                <option value="">-- Root (Starting Job) --</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobDescription">Short Description</label>
+                            <input type="text" id="jobDescription" placeholder="e.g. 4 skills">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" id="deleteJobBtn">Delete Job</button>
+                        <button type="button" class="btn btn-secondary" id="copyJobBtn" title="Copy Job">📄
+                            Copy</button>
+                        <button type="button" class="btn btn-secondary" id="moveJobUpBtn">↑ Move Up</button>
+                        <button type="button" class="btn btn-secondary" id="moveJobDownBtn">↓ Move Down</button>
+                        <button type="button" class="btn btn-secondary" id="backToPathBtn">← Back to Path</button>
+                        <button type="submit" class="btn btn-primary">Save Job</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Empty State -->
+            <div class="editor-section" id="emptyState">
+                <div class="empty-state-large">
+                    <span class="empty-icon">📝</span>
+                    <h3>Welcome to SSO Data Entry</h3>
+                    <p>Select or create a Region to get started</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Skill List -->
+        <aside class="skill-panel">
+            <div class="panel-section-header">
+                <span class="section-icon">📜</span>
+                <span class="section-title">Skills</span>
+                <button class="btn-add" id="addSkillBtn" title="Add Skill" disabled>+</button>
+            </div>
+            <div class="panel-section-content skill-list-container" id="skillListContainer">
+                <div class="empty-state" id="skillEmptyState">Select a job to view skills</div>
+                <div class="skill-list" id="skillList" style="display: none;">
+                    <!-- Skills rendered here -->
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Skill Editor Modal -->
+    <div class="modal-overlay" id="skillModal">
+        <div class="modal-content">
+            <button class="modal-close" id="skillModalClose">✕</button>
+            <h2 class="modal-title">📜 Skill Details</h2>
+            <form id="skillForm" class="editor-form">
+                <div class="form-group">
+                    <label for="skillName">Skill Name</label>
+                    <input type="text" id="skillName" placeholder="Skill name..." required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="skillLevel">Level (공력)</label>
+                        <input type="number" id="skillLevel" min="1" max="999" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="skillWeapon">Weapon Type</label>
+                        <select id="skillWeapon">
+                            <option value="공용">공용 (All)</option>
+                            <option value="검">검 (Sword)</option>
+                            <option value="도">도 (Blade)</option>
+                            <option value="창">창 (Spear)</option>
+                            <option value="봉">봉 (Staff)</option>
+                            <option value="권">권 (Fist)</option>
+                            <option value="환">환 (Ring)</option>
+                            <option value="도끼">도끼 (Axe)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Skill Type</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="skillType" value="active" checked> Active
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="skillType" value="passive"> Passive
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="skillDescription">Description</label>
+                    <textarea id="skillDescription" rows="3" placeholder="Skill description..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="skillIcon">Icon URL</label>
+                    <div class="url-input-group">
+                        <input type="url" id="skillIcon" placeholder="https://...">
+                        <img id="skillIconPreview" class="url-preview small" src="" alt="" style="display: none;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="skillAnimation">Animation URL</label>
+                    <div class="url-input-group">
+                        <input type="url" id="skillAnimation" placeholder="https://...">
+                        <img id="skillAnimationPreview" class="url-preview" src="" alt="" style="display: none;">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="deleteSkillBtn">Delete</button>
+                    <button type="button" class="btn btn-secondary" id="cancelSkillBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Skill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-content modal-small">
+            <button class="modal-close" id="importModalClose">✕</button>
+            <h2 class="modal-title">📥 Import JSON Data</h2>
+            <div class="import-options">
+                <button class="import-option" id="importFromFile">
+                    <span class="option-icon">📁</span>
+                    <span class="option-title">From File</span>
+                    <span class="option-desc">Select a JSON or JS file from your computer</span>
+                </button>
+                <button class="import-option" id="importFromGameData">
+                    <span class="option-icon">🎮</span>
+                    <span class="option-title">From game-data.json</span>
+                    <span class="option-desc">Load existing data from data/game-data.json</span>
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept=".json,.js" style="display: none;">
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal-content modal-fullscreen">
+            <div class="modal-header">
+                <h2>👁️ Live Preview</h2>
+                <div class="preview-actions">
+                    <button class="btn btn-primary" id="refreshPreviewBtn">🔄 Refresh</button>
+                    <button class="btn btn-secondary" id="openInNewTabBtn">🔗 Open in New Tab</button>
+                    <button class="modal-close" id="previewModalClose">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body preview-body">
+                <iframe id="previewFrame" src="about:blank"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/data-entry.js"></script>
+</body>
+
+</html>

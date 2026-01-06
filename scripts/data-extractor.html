@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>HON Data Extractor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .status {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .info {
+            background: #e0e7ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎮 HON Game Data Extractor</h1>
+
+        <div class="info">
+            <strong>Instructions:</strong>
+            <ol>
+                <li>Paste the collected JSON data from the browser console into the textarea below</li>
+                <li>Click "Process & Download" to generate the formatted files</li>
+                <li>Save the generated files to your project directory</li>
+            </ol>
+        </div>
+
+        <h3>Paste Collected JSON Data:</h3>
+        <textarea id="jsonInput"
+            placeholder='Paste JSON data from: JSON.stringify(window.GameDataCollector.collectedData)'></textarea>
+
+        <div>
+            <button onclick="processAndDownload()">📥 Process & Download JSON</button>
+            <button onclick="processAndDownloadJS()">📥 Process & Download JS</button>
+            <button onclick="loadFromBrowser()">🔄 Auto-Load from Browser (if on same page)</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <h3>Preview:</h3>
+        <textarea id="preview" readonly placeholder="Processed data will appear here..."></textarea>
+    </div>
+
+    <script>
+        function loadFromBrowser() {
+            try {
+                if (typeof window.GameDataCollector !== 'undefined') {
+                    const data = window.GameDataCollector.collectedData;
+                    document.getElementById('jsonInput').value = JSON.stringify(data, null, 2);
+                    showStatus('Data loaded from GameDataCollector!', 'success');
+                } else {
+                    showStatus('GameDataCollector not found. Please paste JSON manually.', 'error');
+                }
+            } catch (e) {
+                showStatus('Error: ' + e.message, 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+
+        function processData() {
+            const input = document.getElementById('jsonInput').value;
+            if (!input.trim()) {
+                showStatus('Please paste JSON data first!', 'error');
+                return null;
+            }
+
+            try {
+                const rawData = JSON.parse(input);
+                return transformData(rawData);
+            } catch (e) {
+                showStatus('Invalid JSON: ' + e.message, 'error');
+                return null;
+            }
+        }
+
+        function transformData(rawData) {
+            const output = {
+                regions: [
+                    {
+                        id: "jung-won",
+                        name: "Trung Nguyên (중원)",
+                        icon: "🏯",
+                        description: "Vùng đất trung tâm, nơi các võ phái chính quy tập trung",
+                        color: "#3b82f6",
+                        gradient: "linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%)",
+                        classes: []
+                    },
+                    {
+                        id: "magyo",
+                        name: "Ma Giáo (마교)",
+                        icon: "😈",
+                        description: "Tổ chức ma đạo với sức mạnh hắc ám",
+                        color: "#ef4444",
+                        gradient: "linear-gradient(135deg, #991b1b 0%, #ef4444 50%, #f87171 100%)",
+                        classes: []
+                    }
+                ],
+                skills: {}
+            };
+
+            // Process each class
+            for (const [tabId, classData] of Object.entries(rawData.classes)) {
+                const region = output.regions.find(r => r.id === classData.faction);
+                if (!region) continue;
+
+                // Build career path
+                const careerPath = {
+                    branching: classData.jobs && classData.jobs.length > 5,
+                    nodes: []
+                };
+
+                // Group jobs by level
+                const jobsByLevel = {};
+                if (classData.jobs) {
+                    classData.jobs.forEach(job => {
+                        const level = parseInt(job.level);
+                        if (!jobsByLevel[level]) {
+                            jobsByLevel[level] = [];
+                        }
+                        jobsByLevel[level].push({
+                            id: `${classData.id}-${level}`,
+                            name: job.name,
+                            nameKr: job.name,
+                            icon: classData.icon,
+                            levelReq: level * 10,
+                            branch: "main",
+                            description: `${job.name} - ${job.skillCount} skills`
+                        });
+                    });
+                }
+
+                // Build nodes
+                for (const level of Object.keys(jobsByLevel).sort((a, b) => parseInt(a) - parseInt(b))) {
+                    careerPath.nodes.push({
+                        level: parseInt(level) - 1,
+                        jobs: jobsByLevel[level]
+                    });
+                }
+
+                // Add class to region
+                region.classes.push({
+                    id: classData.id,
+                    name: classData.name,
+                    nameKr: classData.nameKr,
+                    icon: classData.icon,
+                    type: "Võ sĩ",
+                    description: `Class ${classData.name}`,
+                    image: null,
+                    careerPath: careerPath
+                });
+
+                // Process skills
+                if (classData.skills) {
+                    for (const [stabKey, skills] of Object.entries(classData.skills)) {
+                        // Extract job number from stabKey (e.g., "stab-1" -> "1")
+                        const jobNumber = stabKey.replace(/^[^-]+-/, '');
+                        const jobId = `${classData.id}-${jobNumber}`;
+                        output.skills[jobId] = skills.map(skill => ({
+                            id: skill.id || skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+                            name: skill.name,
+                            nameKr: skill.name,
+                            icon: skill.icon || '',
+                            level: parseInt(skill.level) || 1,
+                            weapon: skill.weapon || '',
+                            type: skill.type || '',
+                            description: skill.description || '',
+                            video: skill.video || undefined
+                        })).filter(s => s.name);
+                    }
+                }
+            }
+
+            return output;
+        }
+
+        function processAndDownload() {
+            const data = processData();
+            if (!data) return;
+
+            const jsonStr = JSON.stringify(data, null, 2);
+            document.getElementById('preview').value = jsonStr.substring(0, 1000) + '\n\n... (truncated for preview)';
+
+            // Download
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'game-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showStatus('game-data.json downloaded successfully!', 'success');
+        }
+
+        function processAndDownloadJS() {
+            const data = processData();
+            if (!data) return;
+
+            const jsContent = `/**
+ * SSO Skill Previewer - Fallback Data
+ * This data is used when game-data.json cannot be loaded
+ * Auto-generated from HON Online official data
+ */
+
+const DATA = ${JSON.stringify(data, null, 2)};
+`;
+
+            document.getElementById('preview').value = jsContent.substring(0, 1000) + '\n\n... (truncated for preview)';
+
+            // Download
+            const blob = new Blob([jsContent], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.js';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showStatus('data.js downloaded successfully!', 'success');
+        }
+    </script>
+</body>
+
+</html>

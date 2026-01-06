@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SSO Skill Previewer - Xem trước kỹ năng các class trong game">
+    <title>SSO Skill Previewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">
+                <span class="logo-icon">⚔️</span>
+                SSO Skill Previewer
+            </h1>
+            <nav class="breadcrumb" id="breadcrumb">
+                <span class="breadcrumb-item active" data-step="region">Khu vực</span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Creative Quick Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Navigation">
+            <span class="toggle-icon">☰</span>
+        </button>
+
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <span class="sidebar-title">⚡ Quick Nav</span>
+                <div class="language-selector" id="languageSelector">
+                    <button class="language-btn" id="languageBtn" title="Select Language">
+                        <span class="lang-flag" id="langFlag">🇰🇷</span>
+                        <span class="lang-code" id="langCode">KO</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <button class="language-option" data-lang="ko" data-flag="🇰🇷" data-name="Korean">
+                            <span class="lang-flag">🇰🇷</span>
+                            <span class="lang-name">Korean</span>
+                        </button>
+                        <button class="language-option" data-lang="vi" data-flag="🇻🇳" data-name="Vietnamese">
+                            <span class="lang-flag">🇻🇳</span>
+                            <span class="lang-name">Vietnamese</span>
+                        </button>
+                        <button class="language-option" data-lang="en" data-flag="🇺🇸" data-name="English">
+                            <span class="lang-flag">🇺🇸</span>
+                            <span class="lang-name">English</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Region Section -->
+            <div class="nav-section" data-section="region">
+                <div class="nav-section-header" data-toggle="region">
+                    <span class="nav-section-icon">🌍</span>
+                    <span class="nav-section-title">Khu Vực</span>
+                    <span class="nav-section-arrow">▼</span>
+                </div>
+                <div class="nav-section-content" id="navRegionContent">
+                    <!-- Region items rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Class Section -->
+            <div class="nav-section" data-section="class">
+                <div class="nav-section-header" data-toggle="class">
+                    <span class="nav-section-icon">🎭</span>
+                    <span class="nav-section-title">Class</span>
+                    <span class="nav-section-value" id="navClassValue">--</span>
+                    <span class="nav-section-arrow">▼</span>
+                </div>
+                <div class="nav-section-content collapsed" id="navClassContent">
+                    <!-- Class items rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Job Section -->
+            <div class="nav-section" data-section="job">
+                <div class="nav-section-header" data-toggle="job">
+                    <span class="nav-section-icon">⚔️</span>
+                    <span class="nav-section-title">Job</span>
+                    <span class="nav-section-value" id="navJobValue">--</span>
+                    <span class="nav-section-arrow">▼</span>
+                </div>
+                <div class="nav-section-content collapsed" id="navJobContent">
+                    <!-- Job items rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Current Path Display -->
+            <div class="nav-current-path" id="navCurrentPath">
+                <div class="path-label">Đang xem:</div>
+                <div class="path-value" id="pathValue">Chọn khu vực để bắt đầu</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Section 1: Region Selection -->
+        <section class="section section-region" id="sectionRegion">
+            <div class="section-inner">
+                <div class="section-header">
+                    <span class="step-badge">Bước 1</span>
+                    <h2 class="section-title">Chọn Khu Vực</h2>
+                    <p class="section-subtitle">Hãy chọn khu vực bạn muốn khám phá</p>
+                </div>
+                <div class="region-grid" id="regionGrid">
+                    <!-- Regions will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Class Selection -->
+        <section class="section section-class hidden" id="sectionClass">
+            <div class="section-inner">
+                <div class="section-header">
+                    <span class="step-badge">Bước 2</span>
+                    <h2 class="section-title">Chọn Class</h2>
+                    <p class="section-subtitle" id="classSubtitle">Các class thuộc khu vực đã chọn</p>
+                </div>
+                <div class="class-grid" id="classGrid">
+                    <!-- Classes will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Career Path -->
+        <section class="section section-career hidden" id="sectionCareer">
+            <div class="section-inner">
+                <div class="section-header">
+                    <span class="step-badge">Bước 3</span>
+                    <h2 class="section-title">Career Path</h2>
+                    <p class="section-subtitle" id="careerSubtitle">Lộ trình phát triển nhân vật</p>
+                    <!-- Layout toggle (Vertical disabled as per request) -->
+                    <div class="career-layout-toggle hidden">
+                        <button class="layout-btn" data-layout="vertical" title="Vertical layout">
+                            <span>↕️</span> Dọc
+                        </button>
+                        <button class="layout-btn active" data-layout="horizontal" title="Horizontal layout">
+                            <span>↔️</span> Ngang
+                        </button>
+                    </div>
+                </div>
+                <div class="career-tree-wrapper">
+                    <div class="career-tree-container horizontal" id="careerTreeContainer">
+                        <!-- Career tree will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Skill List -->
+        <section class="section section-skills hidden" id="sectionSkills">
+            <div class="section-inner">
+                <div class="section-header">
+                    <span class="step-badge">Bước 4</span>
+                    <h2 class="section-title">Danh Sách Skill</h2>
+                    <p class="section-subtitle" id="skillsSubtitle">Các kỹ năng của job đã chọn</p>
+                </div>
+                <div class="skills-table-container">
+                    <table class="skills-table" id="skillsTable">
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>Tên Skill</th>
+                                <th>Level</th>
+                                <th>Vũ Khí</th>
+                                <th>Loại</th>
+                                <th>Mô Tả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="skillsTableBody">
+                            <!-- Skills will be rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Enhanced Skill Preview Modal -->
+    <div class="modal-overlay" id="skillModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose" title="Đóng (ESC)">✕</button>
+
+            <div class="modal-body">
+                <div class="preview-media" id="previewMedia">
+                    <!-- Skill preview image/animation -->
+                </div>
+                <div class="preview-info" id="previewInfo">
+                    <!-- Skill info -->
+                </div>
+            </div>
+
+            <!-- Skill Icon Grid for Quick Switch -->
+            <div class="modal-skill-grid">
+                <div class="skill-grid-header">
+                    <span>📜 Tất cả skills của job này</span>
+                </div>
+                <div class="skill-grid-container" id="skillGridContainer">
+                    <!-- Skill icons rendered here -->
+                </div>
+            </div>
+
+            <div class="modal-nav">
+                <button class="modal-nav-btn" id="prevSkillBtn" title="Skill trước (←)">
+                    ◀ Trước
+                </button>
+                <span class="modal-nav-indicator" id="skillIndicator">1 / 5</span>
+                <button class="modal-nav-btn" id="nextSkillBtn" title="Skill sau (→)">
+                    Sau ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip for skill hover -->
+    <div class="skill-tooltip" id="skillTooltip">
+        <div class="tooltip-header">
+            <span class="tooltip-icon" id="tooltipIcon">⚡</span>
+            <span class="tooltip-name" id="tooltipName">Skill Name</span>
+        </div>
+        <div class="tooltip-meta" id="tooltipMeta">Level 1 • Active</div>
+        <div class="tooltip-desc" id="tooltipDesc">Description</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>SSO Skill Previewer &copy; 2026</p>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- Game Data - uncomment the language you want to use with static HTML -->
+    <script src="data/game-data-vi.js"></script>
+    <!-- <script src="data/game-data-ko.js"></script> -->
+    <!-- <script src="data/game-data-en.js"></script> -->
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
